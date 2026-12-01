@@ -45,7 +45,7 @@
                 if (permission === "granted") {
                     new Notification("Notifikasi Aktif!", {
                         body: "Anda akan menerima pemberitahuan peminjaman & keluhan baru di sini.",
-                        icon: '/logoapk.png'
+                        icon: '/purbayan.png'
                     });
                 }
             });
@@ -101,7 +101,7 @@
                             if (Notification.permission === "granted" && !hasPushSubscription) {
                                 const options = {
                                     body: notification.body,
-                                    icon: '/logoapk.png',
+                                    icon: '/purbayan.png',
                                     tag: notification.id,
                                     requireInteraction: true
                                 };

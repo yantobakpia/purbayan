@@ -47,7 +47,7 @@ class UserPanelProvider extends PanelProvider
                 'warning' => Color::Orange,
             ])
             ->brandName('Peminjaman Ruangan')
-            ->brandLogo(asset('/logoapk.png'))
+            ->brandLogo(asset('/purbayan.png'))
             ->brandLogoHeight('3rem')
             ->navigationItems([
                 NavigationItem::make('Kembali ke Website')

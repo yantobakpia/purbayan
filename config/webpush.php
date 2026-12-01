@@ -52,8 +52,8 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'icon' => '/logoapk.png',
+    'icon' => '/purbayan.png',
 
-    'badge' => '/icons/badge-72.png',
+    'badge' => '/icons/purbayan-badge-72.png',
 
 ];

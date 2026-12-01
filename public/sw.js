@@ -8,21 +8,21 @@
  * Catatan: naikkan CACHE_VERSION setiap kali file ini atau aset shell berubah.
  */
 
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const CACHE_NAME = `pinjam-ruang-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
   '/manifest.json',
-  '/logoapk.png',
+  '/purbayan.png',
   '/favicon.ico',
   '/apple-touch-icon.png',
-  '/icons/logoapk-192.png',
-  '/icons/logoapk-512.png',
-  '/icons/logoapk-maskable-192.png',
-  '/icons/logoapk-maskable-512.png',
-  '/icons/badge-72.png',
+  '/icons/purbayan-192.png',
+  '/icons/purbayan-512.png',
+  '/icons/purbayan-maskable-192.png',
+  '/icons/purbayan-maskable-512.png',
+  '/icons/purbayan-badge-72.png',
 ];
 
 // Path yang tidak boleh disentuh cache sama sekali (data privat / dinamis).
@@ -137,8 +137,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: payload.body || '',
-    icon: payload.icon || '/logoapk.png',
-    badge: payload.badge || '/icons/badge-72.png',
+    icon: payload.icon || '/purbayan.png',
+    badge: payload.badge || '/icons/purbayan-badge-72.png',
     tag: payload.tag || 'pinjam-ruang',
     renotify: true,
     // iOS mengabaikan opsi ini, tapi tidak error.
