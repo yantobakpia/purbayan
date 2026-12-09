@@ -10,48 +10,63 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return static::can('peminjaman.view') || static::can('keluhan.view') || static::can('ruangan.view');
+    }
+
+    protected static function can(string $permission): bool
+    {
+        return auth()->user()?->can($permission) ?? false;
+    }
+
     protected function getStats(): array
     {
         Room::syncAllStatuses();
 
-        $rentedToday = Booking::whereIn('status', ['approved', 'selesai'])
-            ->whereDate('date', today())
-            ->count();
+        $stats = [];
 
-        $pendingBookings = Booking::where('status', 'pending')->count();
-        $pendingComplaints = Complaint::where('status', 'pending')->count();
-        $totalRooms = Room::count();
+        if (static::can('peminjaman.view')) {
+            $rentedToday = Booking::whereIn('status', ['approved', 'selesai'])
+                ->whereDate('date', today())
+                ->count();
 
-        $popularRoom = Room::withCount(['bookings as approved_bookings_count' => function ($query) {
-                $query->whereIn('status', ['approved', 'selesai']);
-            }])
-            ->orderBy('approved_bookings_count', 'desc')
-            ->first();
-
-        $hasApprovedBookings = $popularRoom && $popularRoom->approved_bookings_count > 0;
-        $popularRoomName = $hasApprovedBookings ? $popularRoom->name : '-';
-        $popularRoomCount = $popularRoom ? $popularRoom->approved_bookings_count : 0;
-        $popularRoomDescription = $hasApprovedBookings
-            ? "Sering dipinjam ({$popularRoomCount} kali disetujui)"
-            : 'Belum ada peminjaman disetujui';
-
-        return [
-            Stat::make('Ruangan Disewa Hari Ini', $rentedToday)
+            $stats[] = Stat::make('Ruangan Disewa Hari Ini', $rentedToday)
                 ->description('Peminjaman hari ini')
                 ->descriptionIcon('heroicon-m-calendar-days')
-                ->color('success'),
-            Stat::make('Peminjaman Menunggu', $pendingBookings)
+                ->color('success');
+
+            $stats[] = Stat::make('Peminjaman Menunggu', Booking::where('status', 'pending')->count())
                 ->description('Perlu persetujuan admin')
                 ->descriptionIcon('heroicon-m-clock')
-                ->color('warning'),
-            Stat::make('Keluhan Belum Ditangani', $pendingComplaints)
+                ->color('warning');
+        }
+
+        if (static::can('keluhan.view')) {
+            $stats[] = Stat::make('Keluhan Belum Ditangani', Complaint::where('status', 'pending')->count())
                 ->description('Keluhan masuk')
                 ->descriptionIcon('heroicon-m-chat-bubble-left-ellipsis')
-                ->color('danger'),
-            Stat::make('Ruangan Terpopuler', $popularRoomName)
+                ->color('danger');
+        }
+
+        if (static::can('ruangan.view') || static::can('peminjaman.view')) {
+            $popularRoom = Room::withCount(['bookings as approved_bookings_count' => function ($query) {
+                    $query->whereIn('status', ['approved', 'selesai']);
+                }])
+                ->orderBy('approved_bookings_count', 'desc')
+                ->first();
+
+            $hasApprovedBookings = $popularRoom && $popularRoom->approved_bookings_count > 0;
+            $popularRoomDescription = $hasApprovedBookings
+                ? 'Sering dipinjam (' . $popularRoom->approved_bookings_count . ' kali disetujui)'
+                : 'Belum ada peminjaman disetujui';
+
+            $stats[] = Stat::make('Ruangan Terpopuler', $hasApprovedBookings ? $popularRoom->name : '-')
                 ->description($popularRoomDescription)
                 ->descriptionIcon('heroicon-m-fire')
-                ->color('primary'),
-        ];
+                ->color('primary');
+        }
+
+        return $stats;
     }
 }

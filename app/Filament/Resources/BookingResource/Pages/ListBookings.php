@@ -22,6 +22,7 @@ class ListBookings extends ListRecords
                 ->label('Export PDF')
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
+                ->authorize(fn () => auth()->user()?->can('peminjaman.export'))
                 ->form([
                     DatePicker::make('start_date')
                         ->label('Tanggal Mulai'),
@@ -83,6 +84,7 @@ class ListBookings extends ListRecords
                 ->label('Export Excel')
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('success')
+                ->authorize(fn () => auth()->user()?->can('peminjaman.export'))
                 ->form([
                     DatePicker::make('start_date')
                         ->label('Tanggal Mulai'),

@@ -25,6 +25,31 @@ class UserResource extends Resource
     protected static ?string $modelLabel = 'Pengguna';
     protected static ?int $navigationSort = 3;
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('pengguna.view') ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can('pengguna.create') ?? false;
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('pengguna.update') ?? false;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('pengguna.delete') ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->can('pengguna.delete') ?? false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -50,6 +75,13 @@ class UserResource extends Resource
                 Forms\Components\Toggle::make('is_admin')
                     ->label('Jadikan Admin')
                     ->default(false),
+                Forms\Components\Select::make('roles')
+                    ->label('Role')
+                    ->relationship('roles', 'name')
+                    ->multiple()
+                    ->preload()
+                    ->searchable()
+                    ->helperText('Role menentukan hak akses pengguna. Admin bawaan selalu memiliki akses penuh.'),
             ]);
     }
 
@@ -72,11 +104,16 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('role')
                     ->label('Peran')
                     ->badge()
-                    ->state(fn (User $record) => ($record->is_admin || $record->email === 'admin@ruangan.com') ? 'Admin' : 'User')
-                    ->colors([
-                        'danger' => 'Admin',
-                        'success' => 'User',
-                    ]),
+                    ->state(function (User $record) {
+                        $names = $record->roles->pluck('name')->all();
+
+                        if ($record->isSuperAdmin() && ! in_array('Admin', $names, true)) {
+                            array_unshift($names, 'Admin');
+                        }
+
+                        return implode(', ', $names ?: ['User']);
+                    })
+                    ->color(fn (string $state) => str_contains($state, 'Admin') ? 'danger' : 'success'),
                 Tables\Columns\TextColumn::make('login_status')
                     ->label('Status Login')
                     ->badge()
@@ -105,7 +142,7 @@ class UserResource extends Resource
                     ->requiresConfirmation()
                     ->modalHeading('Reset cooldown login?')
                     ->modalDescription(fn (User $record) => "Hapus hitungan gagal login & cooldown untuk {$record->email}.")
-                    ->authorize(fn () => static::isAdmin(auth()->user()))
+                    ->authorize(fn () => auth()->user()?->can('pengguna.reset-cooldown') ?? false)
                     // Disabled if no failures / cooldown — nothing to reset.
                     ->disabled(fn (User $record) => LoginThrottle::attempts($record->email) === 0 && ! LoginThrottle::isLocked($record->email))
                     ->tooltip(fn (User $record) => LoginThrottle::attempts($record->email) === 0 && ! LoginThrottle::isLocked($record->email) ? 'User tidak sedang cooldown' : null)
@@ -135,6 +172,7 @@ class UserResource extends Resource
                     ->color(fn (User $record) => $record->is_admin ? 'warning' : 'danger')
                     ->requiresConfirmation()
                     ->visible(fn (User $record) => $record->email !== 'admin@ruangan.com')
+                    ->authorize(fn () => auth()->user()?->can('pengguna.toggle-admin') ?? false)
                     ->action(function (User $record) {
                         $record->update(['is_admin' => !$record->is_admin]);
                     }),
@@ -182,7 +220,7 @@ class UserResource extends Resource
 
     public static function isAdmin(?User $user): bool
     {
-        return (bool) $user && ($user->is_admin || $user->email === 'admin@ruangan.com');
+        return (bool) $user && $user->isSuperAdmin();
     }
 
     public static function getRelations(): array

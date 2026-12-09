@@ -11,6 +11,11 @@ class BookingsTrendChart extends ChartWidget
     protected static ?string $heading = 'Tren Peminjaman (7 Hari Terakhir)';
     protected static ?int $sort = 4;
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('peminjaman.view') ?? false;
+    }
+
     protected function getData(): array
     {
         Room::syncAllStatuses();

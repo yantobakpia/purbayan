@@ -18,7 +18,7 @@ class LoginResponse implements Responsable
             session()->forget('url.intended');
         }
 
-        if ($user && ($user->is_admin || $user->email === 'admin@ruangan.com')) {
+        if ($user && $user->isSuperAdmin()) {
             return redirect()->intended('/admin');
         }
 

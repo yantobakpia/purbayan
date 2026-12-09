@@ -468,8 +468,8 @@
     <a href="{{ route('complaint.page') }}">Keluhan</a>
     @auth
         <a href="/user/profile">Profil Saya</a>
-        @if(auth()->user()->is_admin || auth()->user()->email === 'admin@ruangan.com')
-            <a href="/admin" style="color: var(--danger-text); background: var(--danger-bg); font-weight: 700;">Dashboard Admin</a>
+        @if($label = auth()->user()->adminDashboardLabel())
+            <a href="/admin" style="color: var(--danger-text); background: var(--danger-bg); font-weight: 700;">{{ $label }}</a>
         @endif
         <form action="{{ route('filament.user.auth.logout') }}" method="POST" style="display: inline;">
             @csrf

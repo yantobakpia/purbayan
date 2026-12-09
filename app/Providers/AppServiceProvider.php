@@ -32,5 +32,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         config(['hashing.driver' => 'md5']);
+
+        // Admin bawaan selalu lolos semua pemeriksaan permission.
+        \Illuminate\Support\Facades\Gate::before(function ($user) {
+            return method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin() ? true : null;
+        });
     }
 }

@@ -19,6 +19,7 @@ class ListComplaints extends ListRecords
                 ->label('Export PDF')
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
+                ->authorize(fn () => auth()->user()?->can('keluhan.export'))
                 ->form([
                     \Filament\Forms\Components\DatePicker::make('start_date')
                         ->label('Tanggal Mulai'),

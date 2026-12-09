@@ -19,8 +19,37 @@ class ComplaintResource extends Resource
     protected static ?string $modelLabel = 'Keluhan';
     protected static ?int $navigationSort = 3;
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('keluhan.view') ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can('keluhan.create') ?? false;
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('keluhan.update') ?? false;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('keluhan.delete') ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->can('keluhan.delete') ?? false;
+    }
+
     public static function getNavigationBadge(): ?string
     {
+        if (! static::canViewAny()) {
+            return null;
+        }
+
         return static::getModel()::where('status', 'pending')->count() ?: null;
     }
 
@@ -136,6 +165,7 @@ class ComplaintResource extends Resource
                     ->label('Export PDF')
                     ->color('danger')
                     ->icon('heroicon-o-document-arrow-down')
+                    ->authorize(fn () => auth()->user()?->can('keluhan.export') ?? false)
                     ->action(function (Complaint $record) {
                         $record->load('resolver');
                         $photoBase64 = null;
@@ -159,6 +189,7 @@ class ComplaintResource extends Resource
                     ->label('✓ Selesaikan')
                     ->color('success')
                     ->icon('heroicon-o-check-circle')
+                    ->authorize(fn () => auth()->user()?->can('keluhan.resolve') ?? false)
                     ->visible(fn(Complaint $r) => $r->status === 'pending')
                     ->form([
                         Forms\Components\Textarea::make('admin_response')
@@ -215,6 +246,7 @@ class ComplaintResource extends Resource
                         ->label('Export PDF Terpilih')
                         ->icon('heroicon-o-document-arrow-down')
                         ->color('danger')
+                        ->authorize(fn () => auth()->user()?->can('keluhan.export') ?? false)
                         ->action(function (\Illuminate\Database\Eloquent\Collection $records) {
                             $records->load(['resolver', 'room']);
 

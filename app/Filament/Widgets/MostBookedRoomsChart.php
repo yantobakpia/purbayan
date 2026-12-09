@@ -10,6 +10,11 @@ class MostBookedRoomsChart extends BaseWidget
     protected static ?string $heading = 'Grafik Ruangan Paling Sering Dipinjam';
     protected static ?int $sort = 3;
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('ruangan.view') ?? false;
+    }
+
     protected function getData(): array
     {
         Room::syncAllStatuses();

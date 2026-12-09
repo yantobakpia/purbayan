@@ -91,7 +91,7 @@ class RoomController extends Controller
 
     public function monitor()
     {
-        if (!auth()->check() || !(auth()->user()->is_admin || auth()->user()->email === 'admin@ruangan.com')) {
+        if (!auth()->check() || !auth()->user()->can('monitor.view')) {
             abort(403, 'Hanya admin yang dapat mengakses halaman ini.');
         }
 

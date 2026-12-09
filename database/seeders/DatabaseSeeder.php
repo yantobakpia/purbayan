@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             'is_admin' => true,
         ]);
 
+        $this->call(RolePermissionSeeder::class);
         $this->call(RoomSeeder::class);
     }
 }

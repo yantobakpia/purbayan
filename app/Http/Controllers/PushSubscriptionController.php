@@ -110,7 +110,7 @@ class PushSubscriptionController extends Controller
         }
 
         $user = $request->user();
-        $isAdmin = $user && ($user->is_admin || $user->email === 'admin@ruangan.com');
+        $isAdmin = $user && $user->isSuperAdmin();
 
         $body = $isAdmin
             ? 'Anda akan menerima pemberitahuan peminjaman baru & keluhan masuk.'

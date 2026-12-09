@@ -23,6 +23,7 @@ class ListRooms extends ListRecords
                 ->label('Export PDF')
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
+                ->authorize(fn () => auth()->user()?->can('ruangan.export'))
                 ->action(function () {
                     $rooms = \App\Models\Room::orderBy('name', 'asc')->get();
 

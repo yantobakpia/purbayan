@@ -14,6 +14,11 @@ class Monitor extends Page
     public $rooms;
     public $now;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can('monitor.view') ?? false;
+    }
+
     public function mount(): void
     {
         Room::syncAllStatuses();

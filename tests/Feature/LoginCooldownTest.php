@@ -10,6 +10,8 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -140,8 +142,17 @@ class LoginCooldownTest extends TestCase
 
         // Admin panel rejected at HTTP level.
         $this->get('/admin/users')->assertForbidden();
+        $this->assertTrue(LoginThrottle::isLocked($victim->email));
 
-        // Even when the Livewire component is called directly, the action is hidden/unauthorized and does not run.
+        // A user with an admin role that lacks the permission can open the panel,
+        // but the action stays hidden and a forged Livewire call does nothing.
+        Role::findOrCreate('Petugas')->syncPermissions([
+            Permission::findOrCreate('pengguna.view'),
+        ]);
+        $staff = User::factory()->create(['is_admin' => false]);
+        $staff->assignRole('Petugas');
+        $this->actingAs($staff);
+
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Livewire::test(ListUsers::class)
             ->assertTableActionHidden('reset_cooldown', $victim)

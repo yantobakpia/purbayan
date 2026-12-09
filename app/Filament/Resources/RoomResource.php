@@ -19,6 +19,31 @@ class RoomResource extends Resource
     protected static ?string $modelLabel = 'Ruangan';
     protected static ?int $navigationSort = 1;
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('ruangan.view') ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can('ruangan.create') ?? false;
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('ruangan.update') ?? false;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('ruangan.delete') ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->can('ruangan.delete') ?? false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -83,9 +108,11 @@ class RoomResource extends Resource
                     ->suffix(' orang')
                     ->sortable(),
                 Tables\Columns\ToggleColumn::make('is_occupied')
-                    ->label('Sedang Digunakan'),
+                    ->label('Sedang Digunakan')
+                    ->disabled(fn () => ! (auth()->user()?->can('ruangan.update') ?? false)),
                 Tables\Columns\ToggleColumn::make('is_cleaning')
-                    ->label('Sedang Dibersihkan'),
+                    ->label('Sedang Dibersihkan')
+                    ->disabled(fn () => ! (auth()->user()?->can('ruangan.update') ?? false)),
                 Tables\Columns\TextColumn::make('description')
                     ->label('Deskripsi')
                     ->limit(50),

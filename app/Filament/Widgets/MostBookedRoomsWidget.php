@@ -13,6 +13,11 @@ class MostBookedRoomsWidget extends BaseWidget
     protected int | string | array $columnSpan = 'full';
     protected static ?string $heading = 'Statistik Ruangan Paling Sering Dipinjam';
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->can('ruangan.view') ?? false;
+    }
+
     public function table(Table $table): Table
     {
         Room::syncAllStatuses();

@@ -17,6 +17,7 @@ class ListUsers extends ListRecords
                 ->label('Export PDF')
                 ->icon('heroicon-o-document-arrow-down')
                 ->color('danger')
+                ->authorize(fn () => auth()->user()?->can('pengguna.export'))
                 ->action(function () {
                     $users = \App\Models\User::orderBy('name', 'asc')->get();
 

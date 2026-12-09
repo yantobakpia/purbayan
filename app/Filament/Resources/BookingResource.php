@@ -20,8 +20,37 @@ class BookingResource extends Resource
     protected static ?string $pluralModelLabel = 'Peminjaman';
     protected static ?int $navigationSort = 2;
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('peminjaman.view') ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->can('peminjaman.create') ?? false;
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('peminjaman.update') ?? false;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('peminjaman.delete') ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->can('peminjaman.delete') ?? false;
+    }
+
     public static function getNavigationBadge(): ?string
     {
+        if (! static::canViewAny()) {
+            return null;
+        }
+
         return static::getModel()::where('status', 'pending')->count() ?: null;
     }
 
@@ -159,6 +188,7 @@ class BookingResource extends Resource
                     ->label('✓ Setujui')
                     ->color('success')
                     ->icon('heroicon-o-check-circle')
+                    ->authorize(fn () => auth()->user()?->can('peminjaman.approve') ?? false)
                     ->visible(fn(Booking $r) => $r->status === 'pending')
                     ->form([
                         Forms\Components\Textarea::make('admin_note')
@@ -186,6 +216,7 @@ class BookingResource extends Resource
                     ->label('✗ Tolak')
                     ->color('danger')
                     ->icon('heroicon-o-x-circle')
+                    ->authorize(fn () => auth()->user()?->can('peminjaman.approve') ?? false)
                     ->visible(fn(Booking $r) => $r->status === 'pending')
                     ->form([
                         Forms\Components\Textarea::make('rejection_reason')
