@@ -39,6 +39,7 @@ class EditRole extends EditRecord
 
         // Admin bawaan tidak boleh kehilangan hak akses.
         if ($role->name === 'Admin') {
+            PermissionRegistry::ensurePermissionsExist();
             $role->syncPermissions(PermissionRegistry::all());
 
             return;
@@ -47,6 +48,10 @@ class EditRole extends EditRecord
         // Tanpa izin mengatur permission, matriks dikunci: jangan sentuh permission role.
         if (! auth()->user()?->can('permission.manage')) {
             return;
+        }
+
+        if ($this->submittedPermissions !== []) {
+            PermissionRegistry::ensurePermissionsExist();
         }
 
         $role->syncPermissions($this->submittedPermissions);

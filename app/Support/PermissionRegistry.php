@@ -108,6 +108,22 @@ class PermissionRegistry
         return self::GROUPS[$group]['label'] ?? $group;
     }
 
+    /**
+     * Buat baris permission yang belum ada di database.
+     * Mencegah `PermissionDoesNotExist` saat role disimpan sebelum seeder jalan.
+     */
+    public static function ensurePermissionsExist(?string $guard = null): void
+    {
+        $registrar = app(\Spatie\Permission\PermissionRegistrar::class);
+        $registrar->forgetCachedPermissions();
+
+        foreach (self::all() as $name) {
+            \Spatie\Permission\Models\Permission::findOrCreate($name, $guard);
+        }
+
+        $registrar->forgetCachedPermissions();
+    }
+
     /** Roles that must never be deleted, renamed, or stripped of permissions. */
     public const PROTECTED_ROLES = ['Admin', 'User'];
 }

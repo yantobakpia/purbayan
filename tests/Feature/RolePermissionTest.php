@@ -183,6 +183,29 @@ class RolePermissionTest extends TestCase
         $this->assertTrue($admin->can('pengguna.toggle-admin'));
     }
 
+    public function test_saving_role_creates_missing_permissions_on_demand(): void
+    {
+        $this->admin();
+
+        Permission::query()->delete();
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Livewire::test(CreateRole::class)
+            ->fillForm([
+                'name' => 'Petugas Ruangan',
+                'permissions_dashboard' => ['dashboard.view'],
+                'permissions_peminjaman' => ['peminjaman.view'],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(Permission::query()->where('name', 'dashboard.view')->exists());
+        $this->assertEqualsCanonicalizing(
+            ['dashboard.view', 'peminjaman.view'],
+            Role::findByName('Petugas Ruangan')->permissions()->pluck('name')->all()
+        );
+    }
+
     public function test_role_editor_without_permission_manage_cannot_change_matrix(): void
     {
         $this->admin();

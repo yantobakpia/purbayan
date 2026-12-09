@@ -22,6 +22,10 @@ class CreateRole extends CreateRecord
 
     protected function afterCreate(): void
     {
+        if ($this->submittedPermissions !== []) {
+            PermissionRegistry::ensurePermissionsExist();
+        }
+
         $this->getRecord()->syncPermissions($this->submittedPermissions);
     }
 
