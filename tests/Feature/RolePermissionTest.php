@@ -223,8 +223,10 @@ class RolePermissionTest extends TestCase
 
         $this->assertStringContainsString($sekretaris->email, $html);
         $this->assertStringNotContainsString($other->email, $html);
-        $this->assertStringContainsString('Melihat dashboard', $html);
-        $this->assertStringContainsString('Melihat peminjaman', $html);
+        // Nama grup tampil sebagai judul, jadi label item tidak mengulanginya.
+        $this->assertStringContainsString('<span>Melihat</span>', $html);
+        $this->assertStringNotContainsString('Melihat dashboard', $html);
+        $this->assertStringNotContainsString('Melihat peminjaman', $html);
         $this->assertStringNotContainsString('Menghapus ruangan', $html);
         $this->assertSame(2, $role->users()->count());
     }
