@@ -40,6 +40,11 @@ class RoleResource extends Resource
         return auth()->user()?->can('role.update') ?? false;
     }
 
+    public static function canView(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('role.view') ?? false;
+    }
+
     public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
     {
         return (auth()->user()?->can('role.delete') ?? false)
@@ -150,6 +155,16 @@ class RoleResource extends Resource
             ])
             ->defaultSort('name')
             ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->label('Lihat Detail')
+                    ->modalHeading(fn (Role $record) => "Role {$record->name}")
+                    ->modalDescription(fn (Role $record) => $record->description ?: 'Tanpa deskripsi')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->modalWidth('4xl')
+                    ->modalContent(fn (Role $record) => view('filament.role-detail', [
+                        'role' => $record->loadMissing('permissions'),
+                    ])),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
                     ->visible(fn (Role $record) => ! static::isProtected($record))

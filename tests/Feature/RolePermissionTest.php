@@ -206,6 +206,29 @@ class RolePermissionTest extends TestCase
         );
     }
 
+    public function test_role_view_modal_lists_member_accounts(): void
+    {
+        $this->admin();
+
+        $sekretaris = $this->userWithRole('Sekretaris', ['dashboard.view', 'peminjaman.view']);
+
+        $second = User::factory()->create(['is_admin' => false]);
+        $second->assignRole(Role::findByName('Sekretaris'));
+
+        $other = $this->userWithRole('Petugas Ruangan', ['ruangan.view']);
+
+        $role = Role::findByName('Sekretaris');
+
+        $html = view('filament.role-detail', ['role' => $role->loadMissing('permissions')])->render();
+
+        $this->assertStringContainsString($sekretaris->email, $html);
+        $this->assertStringNotContainsString($other->email, $html);
+        $this->assertStringContainsString('Melihat dashboard', $html);
+        $this->assertStringContainsString('Melihat peminjaman', $html);
+        $this->assertStringNotContainsString('Menghapus ruangan', $html);
+        $this->assertSame(2, $role->users()->count());
+    }
+
     public function test_role_editor_without_permission_manage_cannot_change_matrix(): void
     {
         $this->admin();
