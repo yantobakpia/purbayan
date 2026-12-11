@@ -14,7 +14,7 @@ class WhatsAppService
     {
         Log::info("WhatsApp sending to {$phone}: {$message}");
 
-        $token = env('FONNTE_TOKEN');
+        $token = config('services.fonnte.token');
 
         if (empty($token)) {
             Log::warning("WhatsApp tidak terkirim: FONNTE_TOKEN belum diatur di file .env");
