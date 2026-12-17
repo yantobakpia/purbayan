@@ -32,5 +32,5 @@
 
 {{-- Dimuat sekali saja walau komponennya dipakai beberapa kali. --}}
 @once
-    <script src="/js/push-notification-card.js" defer></script>
+    <script src="/js/push-notification-card.js?v=10" defer></script>
 @endonce

@@ -13,6 +13,15 @@
 
   var RESET_STATUS_DELAY = 6000;
 
+  // Sertakan nama error browser (mis. "AbortError", "InvalidStateError")
+  // supaya masalah di produksi bisa didiagnosis tanpa devtools.
+  function describeError(error, fallback) {
+    var message = (error && error.message) || fallback;
+    var name = error && (error.name || error.code);
+    if (name) message += ' [' + name + ']';
+    return message + ' Pastikan notifikasi diaktifkan di browser dan perangkat Anda.';
+  }
+
   function serverHasVapidKey() {
     var meta = document.querySelector('meta[name="vapid-key"]');
     return !!(meta && meta.getAttribute('content'));
@@ -97,8 +106,7 @@
         })
         .catch(function (error) {
           toggleBtn.disabled = false;
-          statusEl.textContent = error.message || 'Gagal mengubah pengaturan notifikasi.';
-          statusEl.textContent += ' Pastikan notifikasi diaktifkan di browser dan perangkat Anda.';
+          statusEl.textContent = describeError(error, 'Gagal mengubah pengaturan notifikasi.');
         });
     });
 
@@ -112,8 +120,7 @@
           scheduleStatusReset();
         })
         .catch(function (error) {
-          statusEl.textContent = error.message || 'Gagal mengirim notifikasi percobaan.';
-          statusEl.textContent += ' Pastikan notifikasi diaktifkan di browser dan perangkat Anda.';
+          statusEl.textContent = describeError(error, 'Gagal mengirim notifikasi percobaan.');
           scheduleStatusReset();
         })
         .finally(function () { testBtn.disabled = false; });

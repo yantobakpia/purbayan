@@ -1,5 +1,5 @@
 {{-- Meta & aset PWA. Disertakan di semua halaman publik dan panel Filament. --}}
-<link rel="manifest" href="/manifest.json?v=9">
+<link rel="manifest" href="/manifest.json?v=10">
 <meta name="theme-color" content="#2563eb">
 <meta name="application-name" content="Pinjam Ruang">
 
@@ -17,4 +17,4 @@
 <meta name="pwa-is-admin" content="{{ auth()->check() && auth()->user()->isSuperAdmin() ? '1' : '0' }}">
 <meta name="pwa-csrf" content="{{ csrf_token() }}">
 
-<script src="/js/pwa.js?v=9" defer></script>
+<script src="/js/pwa.js?v=10" defer></script>
