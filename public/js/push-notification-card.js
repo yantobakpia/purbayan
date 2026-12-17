@@ -16,8 +16,16 @@
   // Sertakan nama error browser (mis. "AbortError", "InvalidStateError")
   // supaya masalah di produksi bisa didiagnosis tanpa devtools.
   function describeError(error, fallback) {
-    var message = (error && error.message) || fallback;
     var name = error && (error.name || error.code);
+
+    // AbortError "Registration failed - push service error": browser tidak
+    // bisa menjangkau push service (FCM). Bukan masalah kode/izin aplikasi.
+    if (name === 'AbortError') {
+      return 'Browser gagal menghubungi layanan push (FCM). Cek koneksi, VPN/proxy, firewall, atau coba browser lain. Detail: ' +
+        ((error && error.message) || fallback);
+    }
+
+    var message = (error && error.message) || fallback;
     if (name) message += ' [' + name + ']';
     return message + ' Pastikan notifikasi diaktifkan di browser dan perangkat Anda.';
   }
