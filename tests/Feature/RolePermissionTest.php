@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\RoleResource\Pages\CreateRole;
 use App\Filament\Resources\RoleResource\Pages\EditRole;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
+use App\Models\Booking;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Facades\Filament;
@@ -204,6 +205,31 @@ class RolePermissionTest extends TestCase
             ['dashboard.view', 'peminjaman.view'],
             Role::findByName('Petugas Ruangan')->permissions()->pluck('name')->all()
         );
+    }
+
+    public function test_booking_notification_reaches_role_with_approve_permission(): void
+    {
+        $room = \App\Models\Room::create(['name' => 'Ruang Rapat', 'capacity' => 10]);
+
+        $admin = $this->admin();
+        $approver = $this->userWithRole('Sekretaris', ['peminjaman.view', 'peminjaman.approve']);
+        $viewer = $this->userWithRole('Petugas Ruangan', ['peminjaman.view']);
+
+        Booking::create([
+            'room_id' => $room->id,
+            'renter_name' => 'Budi',
+            'renter_phone' => '081234567890',
+            'department' => 'Umum',
+            'date' => today()->format('Y-m-d'),
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+            'purpose' => 'Rapat',
+            'status' => 'pending',
+        ]);
+
+        $this->assertSame(1, $approver->fresh()->notifications()->count());
+        $this->assertSame(0, $viewer->fresh()->notifications()->count());
+        $this->assertSame(1, $admin->fresh()->notifications()->count());
     }
 
     public function test_role_view_modal_lists_member_accounts(): void

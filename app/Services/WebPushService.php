@@ -56,11 +56,9 @@ class WebPushService
      *
      * @param  array{title:string, body?:string, url?:string, tag?:string, icon?:string}  $payload
      */
-    public static function sendToAdmins(array $payload): void
+    public static function sendToAdmins(array $payload, string $permission = 'peminjaman.approve'): void
     {
-        $admins = User::where('is_admin', true)
-            ->orWhere('email', 'admin@ruangan.com')
-            ->get();
+        $admins = User::adminsWithPermission($permission);
 
         static::sendToUsers($admins, $payload);
     }

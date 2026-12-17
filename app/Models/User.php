@@ -51,6 +51,24 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Penerima notifikasi admin: admin bawaan plus pengguna yang mendapat
+     * permission terkait (langsung maupun lewat role).
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, static>
+     */
+    public static function adminsWithPermission(string $permission)
+    {
+        return static::query()
+            ->where(function ($query) use ($permission) {
+                $query->where('is_admin', true)
+                    ->orWhere('email', 'admin@ruangan.com')
+                    ->orWhereHas('roles.permissions', fn ($sub) => $sub->where('name', $permission))
+                    ->orWhereHas('permissions', fn ($sub) => $sub->where('name', $permission));
+            })
+            ->get();
+    }
+
+    /**
      * Label tab dashboard di navbar publik, mengikuti role pengguna.
      * Null berarti pengguna tidak berhak melihat tab dashboard.
      */

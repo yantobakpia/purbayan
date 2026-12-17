@@ -16,8 +16,8 @@ class Complaint extends Model
     protected static function booted(): void
     {
         static::created(function ($complaint) {
-            // Kirim notifikasi ke admin
-            $admins = User::where('is_admin', true)->orWhere('email', 'admin@ruangan.com')->get();
+            // Kirim notifikasi ke admin dan role yang boleh menanggapi keluhan
+            $admins = User::adminsWithPermission('keluhan.resolve');
             if ($admins->isNotEmpty()) {
                 $roomName = $complaint->room ? " (Ruangan: {$complaint->room->name})" : "";
                 $body = "Keluhan baru dari {$complaint->name}{$roomName}: " . \Illuminate\Support\Str::limit($complaint->complaint_text, 50);

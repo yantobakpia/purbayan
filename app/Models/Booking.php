@@ -26,8 +26,8 @@ class Booking extends Model
         });
 
         static::created(function ($booking) {
-            // Kirim notifikasi ke admin
-            $admins = User::where('is_admin', true)->orWhere('email', 'admin@ruangan.com')->get();
+            // Kirim notifikasi ke admin dan role yang boleh menyetujui peminjaman
+            $admins = User::adminsWithPermission('peminjaman.approve');
             if ($admins->isNotEmpty()) {
                 $adminBody = "{$booking->renter_name} mengajukan peminjaman ruangan {$booking->room->name} pada tanggal " . $booking->date->format('d M Y') . ".";
 
